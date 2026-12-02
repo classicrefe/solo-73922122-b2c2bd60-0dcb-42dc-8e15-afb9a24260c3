@@ -14,6 +14,14 @@
 - **首帧之前留空**：所选时刻早于本片段首帧时，对照区显示留空占位与原因（所选相对时间 ＜ 首帧相对时间）。
 - **重叠可独立换片**：提示条实时计算两段保留区间（墙钟）的重叠毫秒数；即使两段时间区间重叠，两栏片段状态完全独立，可只换其中一栏（另一栏的帧、徽章、像素保持不变）。
 - **重开取景**：每栏「重开取景」只停止/重建本栏取流并**清空缓存**（已留片段原样保留，时间轴对照不受影响）；缓存为空时「留片/换片」禁用，**有新帧到达后才恢复可点**。
+- **公开部位框选 → 拼接 PNG 发客户**：
+  - 每栏对照画面上可拖拽**框出可公开部位**（框体可拖动、四角可缩放、双击或「清除选框」重选），坐标按 640×360 原生像素记录；时间轴留空（无帧）时不能框选。
+  - 点「生成拼接 PNG」把**两栏当前帧的框内像素**左右拼成一张 PNG（4px 深色缝、等高对齐），纯前端 `canvas.toBlob` 产出，不上传任何数据。
+  - 任一栏**缺帧或未选框**时不发起生成，并逐栏指出缺什么（如「A 栏缺帧…；B 栏未选框…」）。
+  - **换片后该栏选框自动清除**，必须重新框选（旧片段已释放，旧框不再有效）；重开取景、切换来源、拖动时间轴不清除选框。
+  - 每张图都使用**点击「生成」瞬间**的画面与选框：点击时同步把两栏框内像素截取到离屏画布，之后生成期间可照常拖时间轴、改框、换片或再次点生成，均不影响已入队任务。
+  - 生成是**异步可并发**任务；完成乱序时按**点击序号**定最新——所有成功生成的图里，预览与下载始终使用点击最晚的一张，旧 blob 自动回收。
+  - **生成失败保留已可下载的图**：预览/下载不变并提示失败原因；成功记录列表保留每张图的尺寸与所用两栏帧号。
 - 附加：时间轴播放扫帧、回到零点、键盘可操作的原生 range、响应式单列布局、`prefers-reduced-motion` 支持。
 
 ## 本地开发
@@ -48,15 +56,16 @@ docker compose up --build
 ## 目录结构
 
 ```
-index.html               页面骨架（两栏容器、共用时间轴、重叠提示）
+index.html               页面骨架（两栏容器、拼图面板、共用时间轴、重叠提示）
 src/
-  main.ts                启动、共用时间轴、播放扫帧、重叠提示条
-  column.ts              单栏控制器：模板、来源切换、留片/换片、重开、选帧渲染
+  main.ts                启动、共用时间轴、播放扫帧、重叠提示条、拼图面板接线
+  column.ts              单栏控制器：模板、来源切换、留片/换片、重开、选帧渲染、公开部位框选与同步截取
+  puzzle.ts              拼接 PNG 生成器：异步并发任务、点击序号定最新、失败保留旧图、测试开关
   demo-source.ts         内置齿轮演示渲染 + 带帧号 30fps 帧源
   camera-source.ts       摄像头帧源（cover 绘制 + 错误处理）
   frame-buffer.ts        3 秒滚动缓存 / 片段帧释放
   format.ts              相对时间、墙钟、帧号格式与“不晚于”二分查找
-  types.ts               Frame / Clip / SourceKind
+  types.ts               Frame / Clip / CropBox / SourceKind
   styles.css             深色工作台主题与响应式布局
 Dockerfile / docker-compose.yml / .dockerignore
 verify/                  交付前页上实测脚本（Playwright，不进镜像）
@@ -73,9 +82,7 @@ verify/                  交付前页上实测脚本（Playwright，不进镜像
 
 ## 交付前实测
 
-`verify/check.mjs` 用 Playwright + Chromium 在真实浏览器里跑完整流程，共 **34 项断言全部通过**（`verify/results.json`）；另有 `verify/unit-format.ts` 对“不晚于所选时刻的最近帧”二分查找做 **10 项单测全部通过**。覆盖：
-
-- 内置演示帧号持续递增、画布确有齿轮画面；
+`verify/check.mjs` 用 Playwright + Chromium 在真实浏览器里跑完整流程，共 **34 项断言全部通过**（`verify/results.json`）；另有 `verify/unit-format.ts` 对“不晚于所选时刻的最近帧”二分查找做 **10 项单测全部通过**。覆盖：- 内置演示帧号持续递增、画布确有齿轮画面；
 - 任栏「留片」生成独立片段；时间轴 −3000 处早于首帧 → 留空并显示「所选 ＜ 首帧相对」；零点显示最近帧且相对时间接近 0；
 - 紧凑时序下两段保留区间检出重叠（实测 overlap≈2.0 s）；
 - 拖轴选帧满足 `显示帧相对时间 ≤ 所选值`，且拖动后对照像素确实变化；
@@ -86,6 +93,18 @@ verify/                  交付前页上实测脚本（Playwright，不进镜像
 - 摄像头被拒/无设备时显示中文错误，「改用内置演示」一键恢复。
 
 实测分别在 `npm run dev`（5199）与生产构建 `vite preview`（4173，即 Dockerfile 的启动命令）上执行，均为 34/34。截图证据在 `verify/shots/`（`01` 首帧前留空、`02` 双栏重叠对照、`03` 只换 A、`04/04b` 重开 B 后新片段首帧前留空与吸底时间轴、`05` 假摄像头、`06` 权限失败回退）。
+
+`verify/puzzle-check.mjs` 是拼接 PNG 专项实测（`verify/puzzle-results.json`），共 **31 项断言全部通过**，覆盖师傅要求的全部场景：
+
+- 未留片 / 有帧无框 / 只框一栏时拒绝生成并逐栏指出缺帧或未选框；
+- 两栏框选后成功生成：输出确为 PNG（魔数 `89 50 4e 47`），尺寸 = A 框宽 + 4px 缝 + B 框宽、高度取两框最大，且**逐像素核验拼图左/右半分别来自 A/B 框内**；下载链接为 blob 且文件名 `.png`；
+- **改框重出**：新图尺寸随新框变化、成功记录 +1、预览与下载切换到最新序号；
+- **生成中换片**：任务不中断、成功完成，且记录的是点击瞬间两栏帧号；换片后该栏选框已清除、需重选；
+- **生成中拖时间轴**：界面照常随轴刷新，已入队任务仍成功且用点击时画面；
+- **失败后下载**：测试开关强制失败时预览/下载仍指向上一张成功图且 blob 可正常 fetch（PNG），恢复后可再次成功；
+- 换片清框（A/B 两栏分别验证）、「清除选框」按钮与就绪芯片联动；全程无 console error。
+- 测试开关仅挂在 `window.__puzzleTest`（`delayMs` / `forceFail`），正常使用路径不写入、零副作用。
+- 另 `verify/unit-puzzle.mjs` 对「点击序号定最新 + 失败保留旧图 + 乱序完成不替换」状态机做 **6 项单测全部通过**。
 
 复现方式：
 
@@ -98,7 +117,9 @@ npm install --prefix verify      # 仅验证脚本依赖 playwright-core
 npx --prefix verify playwright-core install chromium
 LD_LIBRARY_PATH=<含系统库的目录> \
 BASE_URL=http://127.0.0.1:4173 node verify/check.mjs
+BASE_URL=http://127.0.0.1:4173 node verify/puzzle-check.mjs
 node --experimental-strip-types verify/unit-format.ts
+node verify/unit-puzzle.mjs
 ```
 
 > 备注：本交付的制作沙箱内没有 Docker 守护进程/CLI（无法在此实际执行 `docker compose up`），因此 Docker 路径以“同一 Dockerfile 构建命令 `npm run build` 通过 + 同一运行命令 `vite preview` 经 34 项 E2E”等价验证；`docker-compose.yml` 已通过 YAML 解析校验。在装有 Docker 的环境执行 `docker compose up --build` 即可，入口 http://localhost:5173 （亦映射 4173）。

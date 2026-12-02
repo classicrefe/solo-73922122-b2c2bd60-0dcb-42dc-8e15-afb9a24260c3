@@ -6,17 +6,17 @@
     {
       "name": "T1 演示帧号随时间递增",
       "ok": true,
-      "detail": "#6 → #18"
+      "detail": "#6 → #19"
     },
     {
       "name": "T1 演示画布有实际齿轮画面（非空/多色）",
       "ok": true,
-      "detail": "{\"mean\":47.8380432455577,\"colors\":47}"
+      "detail": "{\"mean\":48.05657246842218,\"colors\":45}"
     },
     {
       "name": "T2 A 栏留片成功并生成 clipId",
       "ok": true,
-      "detail": "clip-a-mx5plzq1-1"
+      "detail": "clip-a-mx682gox-1"
     },
     {
       "name": "T2 留片按钮文案保持“留片”（便于识别）",
@@ -31,22 +31,22 @@
     {
       "name": "T3 B 栏留片成功",
       "ok": true,
-      "detail": "clip-b-mx5pm0ky-2"
+      "detail": "clip-b-mx682hh5-2"
     },
     {
       "name": "T3 两段保留区间被判定重叠且给出毫秒数",
       "ok": true,
-      "detail": "overlap=1520ms"
+      "detail": "overlap=1728ms"
     },
     {
       "name": "T2 早于首帧时 A 栏留空占位可见并给出首帧相对时间",
       "ok": true,
-      "detail": "所选 −3.000 s ＜ 首帧相对 −2.127 s"
+      "detail": "所选 −3.000 s ＜ 首帧相对 −1.843 s"
     },
     {
       "name": "T2 零点显示不晚于按键时刻的最近帧（相对时间接近 0）",
       "ok": true,
-      "detail": "rel=-60ms frame=#38"
+      "detail": "rel=-60ms frame=#39"
     },
     {
       "name": "T2 徽章标出该帧相对时间与帧号",
@@ -56,17 +56,17 @@
     {
       "name": "T2 对照画布确实画出留住的齿轮帧",
       "ok": true,
-      "detail": "{\"mean\":48.444979661742664,\"colors\":46}"
+      "detail": "{\"mean\":47.9676193534575,\"colors\":44}"
     },
     {
       "name": "T4 A 所选 -1500ms → 显示帧不晚于所选且落在缓存窗口内",
       "ok": true,
-      "detail": "rel=-1544 frame=#3"
+      "detail": "rel=-1510 frame=#4"
     },
     {
       "name": "T4 B 所选 -1500ms → 显示帧不晚于所选且落在缓存窗口内",
       "ok": true,
-      "detail": "rel=-1507 frame=#30"
+      "detail": "rel=-1509 frame=#28"
     },
     {
       "name": "T4 拖动时间轴后对照帧确实切换（画布像素变化）",
@@ -76,22 +76,22 @@
     {
       "name": "T5 A 栏换片成功（clipId 变化、第 2 次）",
       "ok": true,
-      "detail": "clip-a-mx5plzq1-1 → clip-a-mx5pm3sz-3 take=2"
+      "detail": "clip-a-mx682gox-1 → clip-a-mx682kqu-3 take=2"
     },
     {
       "name": "T5 A 新片段在 -800 处正常出帧",
       "ok": true,
-      "detail": "frame=#142"
+      "detail": "frame=#140"
     },
     {
       "name": "T5 只换 A 后 B 的片段身份不变",
       "ok": true,
-      "detail": "clip-b-mx5pm0ky-2 === clip-b-mx5pm0ky-2"
+      "detail": "clip-b-mx682hh5-2 === clip-b-mx682hh5-2"
     },
     {
       "name": "T5 只换 A 后 B 在同一时间轴位置的帧/相对时间/像素完全不变",
       "ok": true,
-      "detail": "frame 45→45, rel -807→-807"
+      "detail": "frame 43→43, rel -842→-842"
     },
     {
       "name": "T5 换片后重叠提示条仍展示两栏区间（状态独立刷新）",
@@ -121,7 +121,7 @@
     {
       "name": "T6 重开后有新帧到达且帧号重新计数",
       "ok": true,
-      "detail": "live B 帧 #000008 · 22 fps"
+      "detail": "live B 帧 #000008 · 20 fps"
     },
     {
       "name": "T6 新帧到达后 B 可以换片（第 2 次）",
@@ -131,7 +131,7 @@
     {
       "name": "T7 播放扫帧时滑块自动移动且按钮为暂停态",
       "ok": true,
-      "detail": "pressed=true slider=-636"
+      "detail": "pressed=true slider=-654"
     },
     {
       "name": "T7 再次点击可暂停扫帧",
@@ -151,12 +151,12 @@
     {
       "name": "T8 摄像头（假设备）出帧并进入缓存",
       "ok": true,
-      "detail": "frame #000003"
+      "detail": "frame #000004"
     },
     {
       "name": "T8 摄像头片段可留片并在时间轴零点出帧",
       "ok": true,
-      "detail": "blank=false rel=-35ms"
+      "detail": "blank=false rel=-38ms"
     },
     {
       "name": "T8 摄像头流程无页面错误",

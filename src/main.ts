@@ -1,5 +1,6 @@
 import './styles.css';
 import { ColumnController, type ColumnConfig } from './column';
+import { PuzzleController } from './puzzle';
 import { formatRelMs, formatWall } from './format';
 
 const COLUMNS: ColumnConfig[] = [
@@ -17,7 +18,7 @@ function mountColumns(): { a: ColumnController; b: ColumnController } {
   return controllers as { a: ColumnController; b: ColumnController };
 }
 
-function setupTimeline(a: ColumnController, b: ColumnController): void {
+function setupTimeline(a: ColumnController, b: ColumnController, onScrub: () => void): void {
   const slider = document.querySelector<HTMLInputElement>('[data-testid="timeline"]');
   const readout = document.querySelector<HTMLElement>('[data-testid="timeline-readout"]');
   const playBtn = document.querySelector<HTMLButtonElement>('[data-testid="timeline-play"]');
@@ -38,6 +39,7 @@ function setupTimeline(a: ColumnController, b: ColumnController): void {
     readout.dataset.relMs = String(Math.round(value));
     a.setScrubRel(value);
     b.setScrubRel(value);
+    onScrub();
   };
 
   const stopPlay = (): void => {
@@ -151,10 +153,15 @@ function setupOverlapBar(a: ColumnController, b: ColumnController): void {
 
 async function bootstrap(): Promise<void> {
   const { a, b } = mountColumns();
-  setupTimeline(a, b);
+  const puzzlePanel = document.querySelector<HTMLElement>('[data-testid="puzzle-panel"]');
+  if (!puzzlePanel) throw new Error('拼图面板缺失');
+  const puzzle = new PuzzleController(a, b, puzzlePanel);
+  setupTimeline(a, b, () => puzzle.refreshReadiness());
   setupOverlapBar(a, b);
   // 两栏默认均为带帧号的内置演示，页面打开即有动态齿轮与帧号。
   await Promise.allSettled([a.start(), b.start()]);
+  // 来源出帧后就绪态文案确定一次（此时尚无片段，仍为缺帧提示）。
+  puzzle.refreshReadiness();
 }
 
 bootstrap().catch((err) => {

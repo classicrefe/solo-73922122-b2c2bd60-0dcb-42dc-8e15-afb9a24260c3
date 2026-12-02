@@ -16,6 +16,14 @@ export interface Frame {
 
 export type SourceKind = 'demo' | 'camera';
 
+/** 对照画面上的框选矩形，坐标为对照画布原生像素坐标系（640×360）。 */
+export interface CropBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /** 一次「留片」留住的片段：按键时刻为零点，frames 按 t 升序，全部不晚于 anchorT。 */
 export interface Clip {
   id: string;

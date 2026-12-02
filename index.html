@@ -26,6 +26,7 @@
           <li><b>1</b> 选来源（内置演示带帧号，或摄像头）</li>
           <li><b>2</b> 点本栏「留片」冻结最近 3 秒</li>
           <li><b>3</b> 拖共用时间轴对照同一相对时刻</li>
+          <li><b>4</b> 两栏各框出可公开部位，生成拼接 PNG 发客户</li>
         </ol>
       </header>
 
@@ -38,6 +39,38 @@
           <div class="column-loading">正在装载「调校后」栏…</div>
         </section>
       </main>
+
+      <section class="puzzle-dock" data-testid="puzzle-panel" aria-label="公开部位拼接图生成">
+        <div class="puzzle-head">
+          <div class="puzzle-title">
+            <strong>公开部位拼接图</strong>
+            <span class="puzzle-sub">把两栏当前帧的<b>框内像素</b>左右拼成一张 PNG；每张图都使用点击「生成」瞬间的画面与选框</span>
+          </div>
+          <div class="puzzle-actions">
+            <span class="puzzle-chip" data-testid="puzzle-ready-a">A —</span>
+            <span class="puzzle-chip" data-testid="puzzle-ready-b">B —</span>
+            <button type="button" class="btn btn-primary" data-testid="puzzle-generate">生成拼接 PNG</button>
+          </div>
+        </div>
+        <p class="puzzle-status" data-testid="puzzle-status" data-kind="idle" role="status" aria-live="polite">
+          两栏各留片、拖到有画面的时刻并框出可公开部位后即可生成；任一栏缺帧或未选框会在这里指出。
+        </p>
+        <div class="puzzle-body">
+          <div class="puzzle-preview-wrap" data-testid="puzzle-preview-wrap">
+            <div class="puzzle-empty" data-testid="puzzle-empty">还没有成功生成的图片</div>
+            <img class="puzzle-preview" data-testid="puzzle-preview" alt="最新生成的两栏框内像素拼接 PNG" hidden />
+          </div>
+          <div class="puzzle-side">
+            <a class="btn btn-primary puzzle-download is-disabled" data-testid="puzzle-download"
+              aria-disabled="true" href="#">下载最新 PNG</a>
+            <p class="puzzle-meta" data-testid="puzzle-meta">尚无成功生成的图片</p>
+            <div class="puzzle-history-wrap">
+              <h3>成功生成记录（预览 / 下载始终取点击最晚的一张）</h3>
+              <ul class="puzzle-history" data-testid="puzzle-history"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="timeline-dock" aria-label="共用时间轴">
         <div class="timeline-head">
