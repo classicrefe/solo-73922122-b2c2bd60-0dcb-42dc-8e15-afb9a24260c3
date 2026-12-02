@@ -1,0 +1,17 @@
+services:
+  gear-compare:
+    build: .
+    image: gear-tuning-compare:latest
+    container_name: gear-tuning-compare
+    restart: unless-stopped
+    ports:
+      # 主入口：http://localhost:5173 （与 Vite 开发端口习惯一致）
+      - "5173:4173"
+      # 同时保留 preview 原生端口，方便直接访问 http://localhost:4173
+      - "4173:4173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s

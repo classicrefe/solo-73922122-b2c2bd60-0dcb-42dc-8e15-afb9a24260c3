@@ -1,0 +1,9 @@
+{
+  "name": "gear-compare-verify",
+  "private": true,
+  "type": "module",
+  "description": "Local Playwright checks for the gear comparison page (not shipped in Docker image)",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
